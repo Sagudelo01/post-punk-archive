@@ -54,7 +54,9 @@
     el.volume    = $("volume");
     el.volVal    = $("volVal");
     el.timeLeft  = $("timeLeft");
-    el.progress  = $("progressFill");
+    el.progress  = $("progress");
+    el.fill      = $("progressFill");
+    el.handle    = $("progressHandle");
     el.now       = $("nowPlaying");
     el.jewel     = $("jewelCover");
     el.cdSlot    = $("cdSlot");
@@ -67,6 +69,7 @@
     renderList();
     updateCover(TRACKS[order[pos]]);
     bind();
+    bindProgress();
   });
 
   function currentTrack() { return TRACKS[order[pos]]; }
@@ -96,27 +99,37 @@
     }
   }
 
-  /* ---------- Generated cover (no copyrighted artwork) ---------- */
+  /* ---------- Generated cover: dark glass with the theme accent ---------- */
   function updateCover(t) {
     var seed = 0;
     for (var i = 0; i < t.artist.length; i++) { seed += t.artist.charCodeAt(i); }
-    var rot = seed % 360;
-    var gid = "cv" + (seed % 1000);
+    var gx = 18 + (seed % 60);       // accent glow position, varies per artist
+    var gy = 16 + (seed % 40);
+    var bg = "bg" + (seed % 997);
+    var gl = "gl" + (seed % 997);
     el.jewel.innerHTML =
       '<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">' +
         '<defs>' +
-          '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(' + rot + ' .5 .5)">' +
-            '<stop offset="0%" stop-color="var(--accent-2)"/>' +
-            '<stop offset="55%" stop-color="var(--accent)"/>' +
-            '<stop offset="100%" stop-color="var(--accent-deep)"/>' +
+          '<linearGradient id="' + bg + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="var(--panel-top)"/>' +
+            '<stop offset="100%" stop-color="var(--panel-bottom)"/>' +
           '</linearGradient>' +
+          '<radialGradient id="' + gl + '" cx="' + gx + '%" cy="' + gy + '%" r="85%">' +
+            '<stop offset="0%" stop-color="var(--accent)" stop-opacity="0.55"/>' +
+            '<stop offset="55%" stop-color="var(--accent-deep)" stop-opacity="0.12"/>' +
+            '<stop offset="100%" stop-color="var(--accent-deep)" stop-opacity="0"/>' +
+          '</radialGradient>' +
         '</defs>' +
-        '<rect width="300" height="300" fill="url(#' + gid + ')"/>' +
-        '<circle cx="150" cy="128" r="80" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="2"/>' +
-        '<circle cx="150" cy="128" r="20" fill="rgba(0,0,0,.42)"/>' +
-        '<rect x="0" y="230" width="300" height="70" fill="rgba(0,0,0,.45)"/>' +
-        '<text x="18" y="262" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-size="20" font-weight="700">' + esc(t.song) + '</text>' +
-        '<text x="18" y="285" fill="rgba(255,255,255,.8)" font-family="Segoe UI, Tahoma, sans-serif" font-size="13">' + esc(t.artist) + '</text>' +
+        '<rect width="300" height="300" fill="#0c0e12"/>' +
+        '<rect width="300" height="300" fill="url(#' + bg + ')"/>' +
+        '<rect width="300" height="300" fill="url(#' + gl + ')"/>' +
+        '<rect width="300" height="128" fill="rgba(255,255,255,0.06)"/>' +
+        '<circle cx="150" cy="126" r="74" fill="none" stroke="var(--accent)" stroke-width="3" opacity="0.5"/>' +
+        '<circle cx="150" cy="126" r="30" fill="none" stroke="var(--accent-2)" stroke-width="2" opacity="0.65"/>' +
+        '<rect x="0" y="228" width="300" height="72" fill="rgba(0,0,0,0.5)"/>' +
+        '<rect x="0" y="228" width="300" height="2" fill="var(--accent)" opacity="0.6"/>' +
+        '<text x="18" y="260" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-size="20" font-weight="700">' + esc(t.song) + '</text>' +
+        '<text x="18" y="284" fill="rgba(255,255,255,0.82)" font-family="Segoe UI, Tahoma, sans-serif" font-size="13">' + esc(t.artist) + '</text>' +
       '</svg>';
   }
 
@@ -249,17 +262,82 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function paintProgress(frac, dur) {
+    var pct = Math.max(0, Math.min(1, frac)) * 100;
+    el.fill.style.width = pct + "%";
+    el.handle.style.left = pct + "%";
+    el.progress.setAttribute("aria-valuenow", Math.round(pct));
+    if (dur) { el.progress.setAttribute("aria-valuetext", format(dur * frac) + " of " + format(dur)); }
+  }
+
   function startTicker() {
     stopTicker();
     ticker = setInterval(function () {
-      if (!ready) { return; }
+      if (!ready || dragging) { return; }
       var dur = player.getDuration();
       var cur = player.getCurrentTime();
       el.timeLeft.textContent = format(dur - cur);
-      el.progress.style.width = dur ? ((cur / dur) * 100) + "%" : "0%";
-    }, 500);
+      paintProgress(dur ? cur / dur : 0, dur);
+    }, 250);
   }
   function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
+
+  /* ---------- Interactive seek bar (mouse, touch, keyboard) ---------- */
+  var dragging = false;
+
+  function fracFromEvent(e) {
+    var r = el.progress.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    return Math.max(0, Math.min(1, x / r.width));
+  }
+
+  function previewSeek(frac) {
+    var dur = ready ? player.getDuration() : 0;
+    paintProgress(frac, dur);
+    if (dur) { el.timeLeft.textContent = format(dur * (1 - frac)); }
+  }
+
+  function commitSeek(frac) {
+    if (!ready) { return; }
+    var dur = player.getDuration();
+    if (dur) { player.seekTo(dur * frac, true); }
+  }
+
+  function bindProgress() {
+    el.progress.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      try { el.progress.setPointerCapture(e.pointerId); } catch (err) {}
+      el.progress.classList.add("is-dragging");
+      previewSeek(fracFromEvent(e));
+    });
+    el.progress.addEventListener("pointermove", function (e) {
+      if (dragging) { previewSeek(fracFromEvent(e)); }
+    });
+    function end(e) {
+      if (!dragging) { return; }
+      dragging = false;
+      el.progress.classList.remove("is-dragging");
+      commitSeek(fracFromEvent(e));
+    }
+    el.progress.addEventListener("pointerup", end);
+    el.progress.addEventListener("pointercancel", function () { dragging = false; el.progress.classList.remove("is-dragging"); });
+
+    el.progress.addEventListener("keydown", function (e) {
+      if (!ready) { return; }
+      var dur = player.getDuration();
+      if (!dur) { return; }
+      var cur = player.getCurrentTime();
+      if (e.key === "ArrowRight") { cur = Math.min(dur, cur + 5); }
+      else if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 5); }
+      else if (e.key === "Home") { cur = 0; }
+      else if (e.key === "End") { cur = dur; }
+      else { return; }
+      e.preventDefault();
+      player.seekTo(cur, true);
+      el.timeLeft.textContent = format(dur - cur);
+      paintProgress(cur / dur, dur);
+    });
+  }
 
   /* ---------- YouTube IFrame API ---------- */
   window.onYouTubeIframeAPIReady = function () {

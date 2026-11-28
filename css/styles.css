@@ -494,18 +494,44 @@ body::before {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 8px var(--accent-glow);
 }
 
-/* Progress bar */
+/* Interactive progress bar: gel track, draggable handle, taller on hover */
 .player__progress {
-  height: 7px; border-radius: 6px; margin: 2px 2px 12px;
-  background: var(--scroll-track);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,.6);
-  overflow: hidden;
+  position: relative; height: 9px; border-radius: 6px; margin: 4px 2px 14px;
+  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.25));
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.08);
+  cursor: pointer; touch-action: none;
+  transition: height .15s ease;
 }
+.player__progress::before {
+  content: ""; position: absolute; inset: 1px 1px 55% 1px; border-radius: 5px;
+  background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.player__progress:hover,
+.player__progress.is-dragging,
+.player__progress:focus-visible { height: 13px; }
 .player__progress-fill {
-  width: 0; height: 100%;
-  background: linear-gradient(var(--accent-2), var(--accent));
-  box-shadow: 0 0 8px var(--accent-glow);
-  transition: width .4s linear;
+  width: 0; height: 100%; border-radius: 6px;
+  background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,0) 50%),
+              linear-gradient(var(--accent-2), var(--accent) 60%, var(--accent-deep));
+  box-shadow: 0 0 8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.4);
+  transition: width .2s linear;
+}
+.player__progress.is-dragging .player__progress-fill { transition: none; }
+.player__progress-handle {
+  position: absolute; top: 50%; left: 0;
+  width: 15px; height: 15px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(.85);
+  background: radial-gradient(circle at 35% 30%, #fff, var(--accent-2) 55%, var(--accent-deep));
+  border: 1px solid var(--accent-deep);
+  box-shadow: 0 1px 4px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.7);
+  pointer-events: none; opacity: .9;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.player__progress:hover .player__progress-handle,
+.player__progress.is-dragging .player__progress-handle,
+.player__progress:focus-visible .player__progress-handle {
+  transform: translate(-50%, -50%) scale(1); opacity: 1;
 }
 
 /* Main area: track list + media */
@@ -571,18 +597,20 @@ body::before {
 /* CD jewel case artwork */
 .player__art { display: flex; justify-content: center; }
 .cd-stage {
-  position: relative; width: 100%; max-width: 210px; aspect-ratio: 1 / 1;
-  margin: 0 auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55));
+  position: relative; width: 100%; max-width: 220px; aspect-ratio: 1.55 / 1;
+  margin: 0 auto; overflow: visible;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,.5));
 }
 
-/* Disc carrier: slides out horizontally, never rotates (rotation is on .cd-disc) */
+/* Disc carrier: slides out horizontally, never rotates (rotation is on .cd-disc).
+   The stage is wider than the case so the ejected CD stays fully visible. */
 .cd-slot {
   position: absolute; z-index: 1;
-  top: 7%; left: 7%; width: 86%; height: 86%;
+  top: 7%; left: 7%; height: 86%; aspect-ratio: 1 / 1;
   transform: translateX(0);
   transition: transform .6s cubic-bezier(.22, .61, .36, 1);
 }
-.cd-slot.is-out { transform: translateX(60%); }
+.cd-slot.is-out { transform: translateX(58%); }
 
 /* Fixed conical glare that does not spin with the disc */
 .cd-slot::after {
@@ -622,7 +650,7 @@ body::before {
 
 /* Jewel case: translucent plastic, left hinge, glass reflections, bevel */
 .jewel {
-  position: absolute; inset: 0; z-index: 2;
+  position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1 / 1; z-index: 2;
   border-radius: 7px; padding-left: 10px;
   background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 45%, rgba(0,0,0,.14));
   border: 1px solid rgba(255,255,255,.4);
@@ -663,20 +691,24 @@ body::before {
 .vol__icon { color: var(--accent-2); display: grid; place-items: center; }
 .vol__label b { color: var(--accent-2); }
 #volume {
-  -webkit-appearance: none; appearance: none; width: 150px; height: 7px;
+  -webkit-appearance: none; appearance: none; width: 150px; height: 9px;
   border-radius: 6px; cursor: pointer;
-  background: linear-gradient(var(--accent-2), var(--accent-deep));
-  box-shadow: inset 0 1px 2px rgba(0,0,0,.5);
+  background:
+    linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,0) 55%),
+    linear-gradient(var(--accent-2), var(--accent) 55%, var(--accent-deep));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.5), inset 0 -1px 0 rgba(0,0,0,.25),
+              0 1px 0 rgba(255,255,255,.1);
 }
 #volume::-webkit-slider-thumb {
   -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--accent-2));
+  background: radial-gradient(circle at 35% 28%, #fff, var(--accent-2) 55%, var(--accent-deep));
   border: 1px solid var(--accent-deep);
-  box-shadow: 0 1px 3px rgba(0,0,0,.6);
+  box-shadow: 0 1px 3px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.7);
 }
 #volume::-moz-range-thumb {
   width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--accent-deep);
-  background: radial-gradient(circle at 35% 30%, #fff, var(--accent-2));
+  background: radial-gradient(circle at 35% 28%, #fff, var(--accent-2) 55%, var(--accent-deep));
+  box-shadow: 0 1px 3px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.7);
 }
 .player__foot-btns { display: flex; gap: 8px; }
 .glass-btn {
@@ -930,4 +962,88 @@ select:focus-visible, textarea:focus-visible, .nav-btn:focus-visible,
   }
   .sidebar.is-open { display: flex; }
   .content { padding-top: 2px; }
+}
+
+/* ===================================================================
+   Frutiger Aero extras: glass gloss, gel highlights, animated backdrop
+   =================================================================== */
+
+/* Animated backdrop: soft light rays and rising translucent bubbles.
+   Sits behind the shell; transform/opacity only. */
+.fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.viewport { position: relative; z-index: 1; }
+
+.ray {
+  position: absolute; top: -30%; width: 55%; height: 160%;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 70%);
+  filter: blur(14px); opacity: .5; transform: rotate(18deg);
+  animation: rayDrift 26s ease-in-out infinite alternate;
+}
+.ray--1 { left: 8%; }
+.ray--2 { right: 4%; width: 42%; animation-duration: 34s; animation-delay: -8s; opacity: .35; }
+
+@keyframes rayDrift {
+  from { transform: translateX(-6%) rotate(16deg); opacity: .25; }
+  to   { transform: translateX(8%) rotate(22deg); opacity: .55; }
+}
+
+.bubble {
+  position: absolute; bottom: -12%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,.7), rgba(255,255,255,.08) 45%, rgba(255,255,255,0) 70%),
+    radial-gradient(circle at 70% 75%, var(--accent-glow), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 0 6px rgba(255,255,255,.35);
+  opacity: 0; animation: bubbleRise linear infinite;
+}
+.b1 { left:  6%; width: 26px; height: 26px; animation-duration: 20s; animation-delay: -2s; }
+.b2 { left: 18%; width: 14px; height: 14px; animation-duration: 16s; animation-delay: -6s; }
+.b3 { left: 34%; width: 34px; height: 34px; animation-duration: 27s; animation-delay: -11s; }
+.b4 { left: 52%; width: 10px; height: 10px; animation-duration: 14s; animation-delay: -4s; }
+.b5 { left: 66%; width: 22px; height: 22px; animation-duration: 23s; animation-delay: -15s; }
+.b6 { left: 78%; width: 16px; height: 16px; animation-duration: 18s; animation-delay: -9s; }
+.b7 { left: 88%; width: 30px; height: 30px; animation-duration: 30s; animation-delay: -20s; }
+.b8 { left: 44%; width: 12px; height: 12px; animation-duration: 15s; animation-delay: -12s; }
+
+@keyframes bubbleRise {
+  0%   { transform: translateY(0) scale(.8); opacity: 0; }
+  10%  { opacity: .55; }
+  50%  { transform: translateY(-55vh) translateX(10px) scale(1); opacity: .5; }
+  90%  { opacity: .3; }
+  100% { transform: translateY(-115vh) translateX(-8px) scale(1.05); opacity: 0; }
+}
+
+/* Extra top gloss on panels and the player bar */
+.panel { position: relative; }
+.panel::after {
+  content: ""; position: absolute; left: 1px; right: 1px; top: 1px; height: 42%;
+  border-radius: 11px 11px 50% 50% / 100% 100% 22px 22px;
+  background: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,0));
+  pointer-events: none;
+}
+
+/* Brighter, glossier panel titles */
+.panel__title {
+  background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.04) 55%, rgba(0,0,0,.12));
+  text-shadow: 0 1px 0 rgba(0,0,0,.6), 0 0 10px var(--accent-glow);
+}
+
+/* Hover glow on the beveled buttons */
+.nav-btn, .action-btn, .glass-btn, .transport, .toggle {
+  transition: filter .14s ease, transform .06s ease, box-shadow .18s ease;
+}
+.nav-btn:hover {
+  box-shadow:
+    inset 0 1px 0 var(--btn-shine),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 0 10px var(--accent-glow), 0 2px 5px rgba(0,0,0,.4);
+}
+.glass-btn:hover, .transport:hover {
+  box-shadow: inset 0 1px 0 var(--btn-shine), 0 0 10px var(--accent-glow), 0 2px 5px rgba(0,0,0,.4);
+}
+
+/* Respect reduced motion: no backdrop animation */
+@media (prefers-reduced-motion: reduce) {
+  .ray, .bubble { animation: none; }
+  .bubble { opacity: .18; }
 }

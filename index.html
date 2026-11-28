@@ -9,6 +9,18 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div class="fx" aria-hidden="true">
+    <span class="ray ray--1"></span>
+    <span class="ray ray--2"></span>
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+    <span class="bubble b5"></span>
+    <span class="bubble b6"></span>
+    <span class="bubble b7"></span>
+    <span class="bubble b8"></span>
+  </div>
   <div class="viewport">
     <main class="shell" role="application" aria-label="Post-Punk Archive">
 
@@ -371,7 +383,11 @@
                   </div>
                 </div>
 
-                <div class="player__progress"><div class="player__progress-fill" id="progressFill"></div></div>
+                <div class="player__progress" id="progress" role="slider" tabindex="0"
+                     aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00">
+                  <div class="player__progress-fill" id="progressFill"></div>
+                  <div class="player__progress-handle" id="progressHandle"></div>
+                </div>
 
                 <div class="player__main" id="playerMain">
                   <div class="player__list-wrap">

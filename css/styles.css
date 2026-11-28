@@ -459,6 +459,16 @@ body::before {
 .transport--main { width: 58px; height: 46px; }
 .transport svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 
+/* Center button shows one icon at a time, perfectly centered */
+.transport--main { position: relative; }
+.transport--main .ic-play,
+.transport--main .ic-pause {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+.transport--main .ic-pause { display: none; }
+.transport--main.is-playing .ic-play { display: none; }
+.transport--main.is-playing .ic-pause { display: block; }
+
 /* Meta row: time left + toggles */
 .player__meta {
   display: flex; align-items: center; justify-content: space-between;
@@ -560,23 +570,88 @@ body::before {
 
 /* CD jewel case artwork */
 .player__art { display: flex; justify-content: center; }
-.cd-case {
+.cd-stage {
   position: relative; width: 100%; max-width: 210px; aspect-ratio: 1 / 1;
-  border-radius: 6px; overflow: hidden;
-  border: 1px solid rgba(255,255,255,.3);
-  box-shadow:
-    inset 0 0 0 6px rgba(255,255,255,.06),
-    0 6px 16px rgba(0,0,0,.6);
+  margin: 0 auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55));
 }
-.cd-cover { width: 100%; height: 100%; display: block; }
-.cd-case__spine {
-  position: absolute; top: 0; left: 0; width: 10px; height: 100%;
-  background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,0));
-  border-right: 1px solid rgba(0,0,0,.3);
+
+/* Disc carrier: slides out horizontally, never rotates (rotation is on .cd-disc) */
+.cd-slot {
+  position: absolute; z-index: 1;
+  top: 7%; left: 7%; width: 86%; height: 86%;
+  transform: translateX(0);
+  transition: transform .6s cubic-bezier(.22, .61, .36, 1);
 }
-.cd-case__glare {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(125deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.12) 100%);
+.cd-slot.is-out { transform: translateX(60%); }
+
+/* Fixed conical glare that does not spin with the disc */
+.cd-slot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(58% 42% at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+              radial-gradient(40% 30% at 70% 78%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%);
+  pointer-events: none; z-index: 3;
+}
+
+/* Realistic CD */
+.cd-disc {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,.05) 0 1.5px, rgba(255,255,255,.05) 1.5px 3px),
+    conic-gradient(from 0deg,
+      #e9ebee, #9aa0a8, #ffffff, #b6bbc3, #8d929b, #e6e8ec,
+      #a6abb3, #ffffff, #9aa0a8, #d8dbe0, #ffffff, #8d929b, #e9ebee);
+  box-shadow: 0 2px 8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.45),
+              inset 0 0 10px rgba(0,0,0,.25);
+  will-change: transform;
+}
+.cd-disc__label {
+  position: absolute; inset: 31%; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, var(--accent-2), var(--accent) 58%, var(--accent-deep));
+  box-shadow: inset 0 0 8px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.2);
+}
+.cd-disc__hub {
+  position: absolute; inset: 40%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(226,230,234,.95), rgba(170,176,182,.55));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 4px rgba(0,0,0,.4);
+}
+.cd-disc__hole {
+  position: absolute; inset: 45.5%; border-radius: 50%;
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.4);
+}
+
+/* Jewel case: translucent plastic, left hinge, glass reflections, bevel */
+.jewel {
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: 7px; padding-left: 10px;
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 45%, rgba(0,0,0,.14));
+  border: 1px solid rgba(255,255,255,.4);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.jewel__cover {
+  position: absolute; inset: 6px 7px 6px 15px;
+  border-radius: 3px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
+}
+.jewel__cover svg { width: 100%; height: 100%; display: block; }
+.jewel__hinge {
+  position: absolute; left: 4px; top: 7px; bottom: 7px; width: 7px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(0deg,
+    rgba(255,255,255,.45) 0 2px, rgba(0,0,0,.18) 2px 5px);
+  box-shadow: inset 0 0 2px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.25);
+}
+.jewel__glass {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 7px;
+  background: linear-gradient(125deg,
+    rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 28%,
+    rgba(255,255,255,0) 70%, rgba(255,255,255,.16) 100%);
+}
+
+/* Reduced motion: no slide transition, no spin; the CD is simply shown out */
+@media (prefers-reduced-motion: reduce) {
+  .cd-slot { transition: none; }
+  .cd-disc { transform: none !important; }
 }
 
 /* Foot: volume + buttons */

@@ -56,16 +56,16 @@
     el.timeLeft  = $("timeLeft");
     el.progress  = $("progressFill");
     el.now       = $("nowPlaying");
-    el.artwork   = $("artwork");
+    el.jewel     = $("jewelCover");
+    el.cdSlot    = $("cdSlot");
+    el.cdDisc    = $("cdDisc");
     el.mask      = $("videoMask");
     el.main      = $("playerMain");
     el.hideList  = $("btnHideList");
     el.hideArt   = $("btnHideArt");
-    el.icPlay    = el.play.querySelector(".ic-play");
-    el.icPause   = el.play.querySelector(".ic-pause");
 
     renderList();
-    renderArtwork(TRACKS[order[pos]]);
+    updateCover(TRACKS[order[pos]]);
     bind();
   });
 
@@ -96,36 +96,62 @@
     }
   }
 
-  /* ---------- SVG artwork (generated, no copyrighted covers) ---------- */
-  function renderArtwork(t) {
+  /* ---------- Generated cover (no copyrighted artwork) ---------- */
+  function updateCover(t) {
     var seed = 0;
     for (var i = 0; i < t.artist.length; i++) { seed += t.artist.charCodeAt(i); }
     var rot = seed % 360;
-    el.artwork.innerHTML =
-      '<div class="cd-case">' +
-        '<svg class="cd-cover" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">' +
-          '<defs>' +
-            '<linearGradient id="cv" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(' + rot + ' .5 .5)">' +
-              '<stop offset="0%" stop-color="var(--accent-2)"/>' +
-              '<stop offset="55%" stop-color="var(--accent)"/>' +
-              '<stop offset="100%" stop-color="var(--accent-deep)"/>' +
-            '</linearGradient>' +
-          '</defs>' +
-          '<rect width="300" height="300" fill="url(#cv)"/>' +
-          '<circle cx="150" cy="130" r="78" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>' +
-          '<circle cx="150" cy="130" r="18" fill="rgba(0,0,0,.45)"/>' +
-          '<rect x="0" y="232" width="300" height="68" fill="rgba(0,0,0,.42)"/>' +
-          '<text x="18" y="262" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-size="20" font-weight="700">' + esc(t.song) + '</text>' +
-          '<text x="18" y="285" fill="rgba(255,255,255,.8)" font-family="Segoe UI, Tahoma, sans-serif" font-size="13">' + esc(t.artist) + '</text>' +
-        '</svg>' +
-        '<span class="cd-case__spine"></span>' +
-        '<span class="cd-case__glare"></span>' +
-      '</div>';
+    var gid = "cv" + (seed % 1000);
+    el.jewel.innerHTML =
+      '<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">' +
+        '<defs>' +
+          '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(' + rot + ' .5 .5)">' +
+            '<stop offset="0%" stop-color="var(--accent-2)"/>' +
+            '<stop offset="55%" stop-color="var(--accent)"/>' +
+            '<stop offset="100%" stop-color="var(--accent-deep)"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<rect width="300" height="300" fill="url(#' + gid + ')"/>' +
+        '<circle cx="150" cy="128" r="80" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="2"/>' +
+        '<circle cx="150" cy="128" r="20" fill="rgba(0,0,0,.42)"/>' +
+        '<rect x="0" y="230" width="300" height="70" fill="rgba(0,0,0,.45)"/>' +
+        '<text x="18" y="262" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-size="20" font-weight="700">' + esc(t.song) + '</text>' +
+        '<text x="18" y="285" fill="rgba(255,255,255,.8)" font-family="Segoe UI, Tahoma, sans-serif" font-size="13">' + esc(t.artist) + '</text>' +
+      '</svg>';
   }
 
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
+
+  /* ---------- CD slide and spin (transform/opacity only) ---------- */
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var spin = { angle: 0, speed: 0, target: 0, raf: null, last: 0, max: 360 / 3.5 };
+
+  function spinFrame(ts) {
+    if (!spin.last) { spin.last = ts; }
+    var dt = Math.min(0.05, (ts - spin.last) / 1000);
+    spin.last = ts;
+    spin.speed += (spin.target - spin.speed) * Math.min(1, dt * 3);
+    spin.angle = (spin.angle + spin.speed * dt) % 360;
+    el.cdDisc.style.transform = "rotate(" + spin.angle.toFixed(2) + "deg)";
+    if (spin.target > 0 || spin.speed > 0.5) {
+      spin.raf = requestAnimationFrame(spinFrame);
+    } else {
+      spin.speed = 0; spin.raf = null; spin.last = 0;
+    }
+  }
+  function startSpin() {
+    if (reduceMotion) { return; }
+    spin.target = spin.max;
+    if (!spin.raf) { spin.last = 0; spin.raf = requestAnimationFrame(spinFrame); }
+  }
+  function stopSpin() { spin.target = 0; }
+
+  function slideOut() { el.cdSlot.classList.add("is-out"); }
+  function slideIn() { el.cdSlot.classList.remove("is-out"); }
 
   /* ---------- Controls ---------- */
   function bind() {
@@ -177,8 +203,11 @@
     pos = i;
     markActive();
     var t = currentTrack();
-    renderArtwork(t);
     el.now.textContent = t.song + " — " + t.artist;
+    // CD retracts into the case, the cover swaps, then play slides it back out
+    slideIn();
+    stopSpin();
+    setTimeout(function () { updateCover(t); }, reduceMotion ? 0 : 320);
     if (ready) {
       player.loadVideoById(t.id);
       if (!autoplay) { player.pauseVideo(); }
@@ -208,9 +237,9 @@
 
   function setPlayIcon(playing) {
     isPlaying = playing;
-    el.icPlay.hidden = playing;
-    el.icPause.hidden = !playing;
+    el.play.classList.toggle("is-playing", playing);
     el.play.title = playing ? "Pause" : "Play";
+    el.play.setAttribute("aria-label", playing ? "Pause" : "Play");
   }
 
   function format(sec) {
@@ -256,11 +285,15 @@
     if (e.data === YT.PlayerState.PLAYING) {
       setPlayIcon(true);
       startTicker();
+      slideOut();
+      startSpin();
       if (el.mask) { el.mask.classList.add("is-hidden"); }
     } else if (e.data === YT.PlayerState.PAUSED) {
       setPlayIcon(false);
+      stopSpin();
     } else if (e.data === YT.PlayerState.ENDED) {
       setPlayIcon(false);
+      stopSpin();
       if (repeatMode === 2) {
         player.seekTo(0); player.playVideo();
       } else if (repeatMode === 1 && pos === order.length - 1 && !randomOn) {

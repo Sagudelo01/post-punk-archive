@@ -6,6 +6,12 @@ frameworks and no build step.
 
 Live demo: https://sagudelo01.github.io/post-punk-archive/
 
+> Personal project. This is a non-commercial, fan-made hobby site by Sagudelo01,
+> kept public only so the demo can be hosted on GitHub Pages. It is not an
+> official resource and is not affiliated with, endorsed by, or sponsored by any
+> of the artists, bands or record labels mentioned. All music is streamed from
+> YouTube and no audio or copyrighted artwork is hosted here.
+
 ## Screenshots
 
 ![Bands section with the search and filter toolbar](assets/screenshots/bands.jpg)

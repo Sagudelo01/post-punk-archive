@@ -578,7 +578,7 @@ body::before {
 .player__track.is-playing::before { color: rgba(255,255,255,.85); }
 
 /* Media column */
-.player__media { display: flex; flex-direction: column; gap: 12px; }
+.player__media { display: flex; flex-direction: column; gap: 12px; align-self: start; }
 .player__video {
   position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
   background: #000; border: 1px solid rgba(255,255,255,.14);
@@ -662,6 +662,10 @@ body::before {
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
 }
 .jewel__cover svg { width: 100%; height: 100%; display: block; }
+.cover-img {
+  width: 100%; height: 100%; display: block;
+  object-fit: cover; background: #0c0e12;
+}
 .jewel__hinge {
   position: absolute; left: 4px; top: 7px; bottom: 7px; width: 7px;
   border-radius: 3px;

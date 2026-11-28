@@ -6,28 +6,29 @@
 (function () {
   "use strict";
 
+  // mbid = MusicBrainz release-group id (verified) for the Cover Art Archive front image.
   var TRACKS = [
-    { artist: "Joy Division",                 song: "Disorder",                 id: "5BIElTtN6Fs" },
-    { artist: "Joy Division",                 song: "Love Will Tear Us Apart",  id: "zuuObGsB0No" },
-    { artist: "Siouxsie and the Banshees",    song: "Spellbound",               id: "TjvvK-Rj0WI" },
-    { artist: "Siouxsie and the Banshees",    song: "Cities in Dust",           id: "wsOHvP1XnRg" },
-    { artist: "The Cure",                     song: "A Forest",                 id: "xik-y0xlpZ0" },
-    { artist: "The Cure",                     song: "Boys Don't Cry",           id: "9GkVhgIeGJQ" },
-    { artist: "Bauhaus",                      song: "Bela Lugosi's Dead",       id: "OMOKpcY12jI" },
-    { artist: "Gang of Four",                 song: "Damaged Goods",            id: "fRjsBh_R3TQ" },
-    { artist: "Wire",                         song: "Three Girl Rhumba",        id: "ctpzzTR15yo" },
-    { artist: "Talking Heads",                song: "Psycho Killer",            id: "CJ54eImz88w" },
-    { artist: "Talking Heads",                song: "Once in a Lifetime",       id: "5IsSpAOD6K8" },
-    { artist: "Echo & the Bunnymen",          song: "The Killing Moon",         id: "LWz0JC7afNQ" },
-    { artist: "The Fall",                     song: "Totally Wired",            id: "R26AwWdQyHU" },
-    { artist: "Television",                   song: "Marquee Moon",             id: "g4myghLPLZc" },
-    { artist: "Public Image Ltd",             song: "Public Image",             id: "rIAZ8unRm2c" },
-    { artist: "Magazine",                     song: "Shot by Both Sides",       id: "Qu3R-H5on1s" },
-    { artist: "The Sound",                    song: "Sense of Purpose",         id: "p1s3ugUIlBw" },
-    { artist: "New Order",                    song: "Ceremony",                 id: "kkASIx9Xk6s" },
-    { artist: "Killing Joke",                 song: "Love Like Blood",          id: "TnpwuRlXbhk" },
-    { artist: "The Psychedelic Furs",         song: "Love My Way",              id: "LGD9i718kBU" },
-    { artist: "Sisters of Mercy",             song: "Temple of Love",           id: "Mj0BnjKJGCQ" }
+    { artist: "Joy Division",              song: "Disorder",                id: "5BIElTtN6Fs", album: "Unknown Pleasures",   mbid: "42352def-1aab-3000-b548-895ebd869cb6" },
+    { artist: "Joy Division",              song: "Love Will Tear Us Apart", id: "zuuObGsB0No", album: "Love Will Tear Us Apart", mbid: "" },
+    { artist: "Siouxsie and the Banshees", song: "Spellbound",             id: "TjvvK-Rj0WI", album: "Juju",                mbid: "844bfb05-2b51-35e2-8063-1c8e6746c781" },
+    { artist: "Siouxsie and the Banshees", song: "Cities in Dust",         id: "wsOHvP1XnRg", album: "Tinderbox",           mbid: "9575d8eb-3d5f-4028-af88-0492e17b4898" },
+    { artist: "The Cure",                  song: "A Forest",               id: "xik-y0xlpZ0", album: "Seventeen Seconds",   mbid: "7cd31244-186e-36bb-966f-fd6a90c0832c" },
+    { artist: "The Cure",                  song: "Boys Don't Cry",         id: "9GkVhgIeGJQ", album: "Boys Don't Cry",      mbid: "1e4d6dba-761f-3d5d-9048-a0188b818297" },
+    { artist: "Bauhaus",                   song: "Bela Lugosi's Dead",     id: "OMOKpcY12jI", album: "Bela Lugosi's Dead",  mbid: "060dec0e-1553-36a7-a5f2-789dc91fec92" },
+    { artist: "Gang of Four",              song: "Damaged Goods",          id: "fRjsBh_R3TQ", album: "Entertainment!",      mbid: "d0493944-992b-3534-9174-8320c1879837" },
+    { artist: "Wire",                      song: "Three Girl Rhumba",      id: "ctpzzTR15yo", album: "Pink Flag",           mbid: "9facb8b5-4b02-3f28-9f4a-61cb9b8fd7aa" },
+    { artist: "Talking Heads",             song: "Psycho Killer",          id: "CJ54eImz88w", album: "Talking Heads: 77",   mbid: "d99084ee-de04-3ba1-8203-5f1a7e5355ee" },
+    { artist: "Talking Heads",             song: "Once in a Lifetime",     id: "5IsSpAOD6K8", album: "Remain in Light",     mbid: "f6b1b900-6108-32f0-abbd-2855af9151eb" },
+    { artist: "Echo & the Bunnymen",       song: "The Killing Moon",       id: "LWz0JC7afNQ", album: "Ocean Rain",          mbid: "ecbe6d07-c2e4-37fe-9a99-8484dd7f9a20" },
+    { artist: "The Fall",                  song: "Totally Wired",          id: "R26AwWdQyHU", album: "Totally Wired",       mbid: "27fb4a9e-c803-358f-9115-cda4201ee718" },
+    { artist: "Television",                song: "Marquee Moon",           id: "g4myghLPLZc", album: "Marquee Moon",        mbid: "2b9f99d8-becf-3fc3-86a6-2bdd4cef93fe" },
+    { artist: "Public Image Ltd",          song: "Public Image",           id: "rIAZ8unRm2c", album: "First Issue",         mbid: "1a3d0d0c-38bd-3662-9e27-e507fc949aa6" },
+    { artist: "Magazine",                  song: "Shot by Both Sides",     id: "Qu3R-H5on1s", album: "Real Life",           mbid: "5ef7ef5c-f9aa-3800-9f55-ec58130846ba" },
+    { artist: "The Sound",                 song: "Sense of Purpose",       id: "p1s3ugUIlBw", album: "From the Lion's Mouth", mbid: "c74f181f-7a50-4fc1-8a2d-a98d3bb0b233" },
+    { artist: "New Order",                 song: "Ceremony",               id: "kkASIx9Xk6s", album: "Ceremony",            mbid: "35470266-c5d2-444e-9728-97ce46578c35" },
+    { artist: "Killing Joke",              song: "Love Like Blood",        id: "TnpwuRlXbhk", album: "Night Time",          mbid: "11851270-b38e-3d60-a3ae-972a1e98d326" },
+    { artist: "The Psychedelic Furs",      song: "Love My Way",            id: "LGD9i718kBU", album: "Forever Now",         mbid: "3e57a062-8b5f-33b2-9ea5-694976da9d7d" },
+    { artist: "Sisters of Mercy",          song: "Temple of Love",         id: "Mj0BnjKJGCQ", album: "Temple of Love",      mbid: "e2d487e5-eb52-38c4-9471-44ab57580f9f" }
   ];
 
   var order = TRACKS.map(function (_, i) { return i; }); // playback order (shuffle reorders this)
@@ -99,16 +100,63 @@
     }
   }
 
-  /* ---------- Generated cover: dark glass with the theme accent ---------- */
+  /* ---------- Album cover: Cover Art Archive, then iTunes, then gradient ----------
+     Images are linked from their sources, never hosted here. Covers belong to
+     their respective artists and labels. */
+  var CAA = "https://coverartarchive.org/release-group/";
+  var coverToken = 0;
+
+  function caaUrl(mbid, size) { return CAA + mbid + "/front-" + size; }
+
   function updateCover(t) {
+    var token = ++coverToken;
+    el.jewel.innerHTML = "";
+    var img = document.createElement("img");
+    img.className = "cover-img";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = t.song + " — " + t.artist + " album cover";
+    el.jewel.appendChild(img);
+
+    if (t.mbid) {
+      img.onerror = function () { img.onerror = null; loadItunes(img, t, token); };
+      img.src = caaUrl(t.mbid, "1200");
+      img.srcset = caaUrl(t.mbid, "500") + " 500w, " + caaUrl(t.mbid, "1200") + " 1200w";
+      img.sizes = "(max-width: 720px) 190px, 210px";
+    } else {
+      loadItunes(img, t, token);
+    }
+  }
+
+  function loadItunes(img, t, token) {
+    img.removeAttribute("srcset");
+    img.removeAttribute("sizes");
+    var q = encodeURIComponent(t.artist + " " + t.album);
+    fetch("https://itunes.apple.com/search?term=" + q + "&entity=album&limit=1")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (token !== coverToken) { return; }
+        var hit = (d.results || [])[0];
+        if (hit && hit.artworkUrl100) {
+          img.onerror = function () { img.onerror = null; gradientCover(t, token); };
+          img.src = hit.artworkUrl100.replace("100x100", "600x600");
+        } else {
+          gradientCover(t, token);
+        }
+      })
+      .catch(function () { gradientCover(t, token); });
+  }
+
+  function gradientCover(t, token) {
+    if (token !== coverToken) { return; }
     var seed = 0;
     for (var i = 0; i < t.artist.length; i++) { seed += t.artist.charCodeAt(i); }
-    var gx = 18 + (seed % 60);       // accent glow position, varies per artist
+    var gx = 18 + (seed % 60);
     var gy = 16 + (seed % 40);
     var bg = "bg" + (seed % 997);
     var gl = "gl" + (seed % 997);
     el.jewel.innerHTML =
-      '<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">' +
+      '<svg class="cover-gradient" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">' +
         '<defs>' +
           '<linearGradient id="' + bg + '" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0%" stop-color="var(--panel-top)"/>' +
@@ -124,13 +172,14 @@
         '<rect width="300" height="300" fill="url(#' + bg + ')"/>' +
         '<rect width="300" height="300" fill="url(#' + gl + ')"/>' +
         '<rect width="300" height="128" fill="rgba(255,255,255,0.06)"/>' +
-        '<circle cx="150" cy="126" r="74" fill="none" stroke="var(--accent)" stroke-width="3" opacity="0.5"/>' +
-        '<circle cx="150" cy="126" r="30" fill="none" stroke="var(--accent-2)" stroke-width="2" opacity="0.65"/>' +
-        '<rect x="0" y="228" width="300" height="72" fill="rgba(0,0,0,0.5)"/>' +
-        '<rect x="0" y="228" width="300" height="2" fill="var(--accent)" opacity="0.6"/>' +
-        '<text x="18" y="260" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-size="20" font-weight="700">' + esc(t.song) + '</text>' +
-        '<text x="18" y="284" fill="rgba(255,255,255,0.82)" font-family="Segoe UI, Tahoma, sans-serif" font-size="13">' + esc(t.artist) + '</text>' +
+        '<circle cx="150" cy="150" r="88" fill="none" stroke="var(--accent)" stroke-width="3" opacity="0.5"/>' +
+        '<circle cx="150" cy="150" r="34" fill="none" stroke="var(--accent-2)" stroke-width="2" opacity="0.65"/>' +
       '</svg>';
+  }
+
+  function preloadNext() {
+    var next = TRACKS[order[(pos + 1) % order.length]];
+    if (next && next.mbid) { new Image().src = caaUrl(next.mbid, "1200"); }
   }
 
   function esc(s) {
@@ -221,6 +270,7 @@
     slideIn();
     stopSpin();
     setTimeout(function () { updateCover(t); }, reduceMotion ? 0 : 320);
+    preloadNext();
     if (ready) {
       player.loadVideoById(t.id);
       if (!autoplay) { player.pauseVideo(); }

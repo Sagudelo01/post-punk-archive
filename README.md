@@ -33,9 +33,12 @@ Live demo: https://sagudelo01.github.io/post-punk-archive/
 - A search bar with genre and decade filters that narrow the bands and albums
   lists instantly.
 - A working music player that streams official clips through the YouTube IFrame
-  API, with transport controls, volume, time remaining, random, shuffle and
-  repeat. Album artwork is generated with SVG and gradients, so no audio is
-  hosted and no copyrighted covers are used.
+  API, with an interactive seek bar (click, drag and arrow keys), volume, time
+  remaining, random, shuffle and repeat, and an animated CD that slides out of a
+  jewel case and spins while playing.
+- Real album covers for each track, loaded from the Cover Art Archive and
+  MusicBrainz with an iTunes Search fallback and a themed gradient as a last
+  resort. Covers are linked from their sources, never hosted here.
 - A guestbook that saves messages in the browser with localStorage, clearly
   marked as local only, with input escaped to prevent script injection.
 - Three colour themes cycled through the Themes button, all defined with CSS
@@ -74,3 +77,10 @@ Band, album and label details are drawn from well-documented discographies;
 anything uncertain was left out rather than guessed. The site is a fan-made
 tribute and is not affiliated with any of the artists or labels mentioned. Music
 is streamed from YouTube and no audio is hosted here.
+
+Album covers are provided by the [Cover Art Archive](https://coverartarchive.org/)
+and [MusicBrainz](https://musicbrainz.org/), with the
+[iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/)
+as a fallback. Each track stores its verified MusicBrainz release-group id, and
+covers are linked from those services rather than downloaded or hosted in this
+repository. All album covers belong to their respective artists and labels.

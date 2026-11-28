@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A Frutiger Aero tribute archive of post-punk bands, albums, history and genres." />
   <title>Post-Punk Archive</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -173,6 +175,33 @@
         <!-- ===== Content ===== -->
         <section class="content" id="content" aria-live="polite">
 
+          <form class="toolbar" role="search" onsubmit="return false">
+            <input type="search" id="search" class="toolbar__search" placeholder="Search bands and albums..." aria-label="Search bands and albums" />
+            <label class="toolbar__field"><span>Genre</span>
+              <select id="genreFilter" aria-label="Filter by genre">
+                <option value="all">All genres</option>
+                <option value="post-punk">Post-Punk</option>
+                <option value="gothic-rock">Gothic Rock</option>
+                <option value="new-wave">New Wave</option>
+                <option value="dance-punk">Dance-Punk</option>
+                <option value="art-punk">Art-Punk</option>
+                <option value="industrial">Industrial</option>
+                <option value="dream-pop">Dream Pop</option>
+                <option value="shoegaze">Shoegaze</option>
+                <option value="indie-rock">Indie Rock</option>
+              </select>
+            </label>
+            <label class="toolbar__field"><span>Decade</span>
+              <select id="decadeFilter" aria-label="Filter by decade">
+                <option value="all">All decades</option>
+                <option value="1970s">1970s</option>
+                <option value="1980s">1980s</option>
+                <option value="1990s+">1990s+</option>
+              </select>
+            </label>
+            <span class="toolbar__count" id="filterCount" aria-live="polite"></span>
+          </form>
+
           <article class="section is-active" data-panel="introduction">
             <div class="panel">
               <div class="panel__title">Welcome to the Archive</div>
@@ -195,27 +224,35 @@
                     Post-Punk Archive collects the records, images and stories of the
                     movement that grew out of punk between the late 1970s and the
                     mid 1980s. Angular guitars, dub basslines, cold synthesizers and a
-                    restless design culture all live here.
+                    restless design culture all live here, wrapped in the glossy
+                    Frutiger Aero look of the mid-2000s web.
                   </p>
                 </div>
                 <p>
-                  Use the panel on the left to move between bands, albums, the genre
-                  timeline and the rest of the archive. Everything loads instantly, with
-                  no page reloads. Try the <strong>Themes</strong> button to repaint the
-                  interface, and <strong>Sounds</strong> to toggle interface clicks.
+                  Punk cleared the ground in 1976 and 1977. Post-punk is what a
+                  generation of art students, dub fans and bedroom experimenters built
+                  on it: slower, stranger, more rhythmic, and open to synthesizers,
+                  funk and noise. This archive gathers the bands, the essential records,
+                  a timeline and the ideas that still echo through modern music.
+                </p>
+                <p>
+                  Use the panel on the left to move between sections, and the search bar
+                  above to filter bands and albums by name, genre or decade. Everything
+                  loads instantly, with no page reloads. Try <strong>Themes</strong> to
+                  repaint the interface and <strong>Sounds</strong> to toggle clicks.
                 </p>
                 <div class="cards">
                   <div class="card">
-                    <div class="card__head">Featured Band</div>
-                    <div class="card__body">Joy Division &mdash; the sound of grey cities turned into melody.</div>
+                    <div class="card__head">Start here</div>
+                    <div class="card__body">Joy Division &mdash; <em>Unknown Pleasures</em> (1979), the record most people name first.</div>
                   </div>
                   <div class="card">
-                    <div class="card__head">Featured Album</div>
-                    <div class="card__body">Siouxsie and the Banshees &mdash; <em>Juju</em>, 1981.</div>
+                    <div class="card__head">Go deeper</div>
+                    <div class="card__body">Wire &mdash; <em>154</em> (1979), where punk turns fully into art.</div>
                   </div>
                   <div class="card">
                     <div class="card__head">Did you know?</div>
-                    <div class="card__body">The term "post-punk" was coined by the music press around 1977.</div>
+                    <div class="card__body">The Unknown Pleasures cover plots radio waves from the pulsar CP 1919.</div>
                   </div>
                 </div>
               </div>
@@ -226,15 +263,10 @@
             <div class="panel">
               <div class="panel__title">Bands</div>
               <div class="panel__body">
-                <p>A short selection of names that defined the sound.</p>
-                <ul class="list">
-                  <li><span>Joy Division</span><em>Manchester, 1976</em></li>
-                  <li><span>Siouxsie and the Banshees</span><em>London, 1976</em></li>
-                  <li><span>The Cure</span><em>Crawley, 1978</em></li>
-                  <li><span>Wire</span><em>London, 1976</em></li>
-                  <li><span>Gang of Four</span><em>Leeds, 1976</em></li>
-                  <li><span>Public Image Ltd</span><em>London, 1978</em></li>
-                </ul>
+                <p>Essential post-punk and adjacent artists, ordered from the earliest.
+                   Filter them with the search bar above.</p>
+                <div class="grid-entries" id="bandGrid"></div>
+                <p class="empty-note" id="bandEmpty" hidden>No bands match your filters.</p>
               </div>
             </div>
           </article>
@@ -243,14 +275,8 @@
             <div class="panel">
               <div class="panel__title">Albums</div>
               <div class="panel__body">
-                <p>Records worth the full-volume treatment.</p>
-                <ul class="list">
-                  <li><span>Unknown Pleasures</span><em>Joy Division, 1979</em></li>
-                  <li><span>Entertainment!</span><em>Gang of Four, 1979</em></li>
-                  <li><span>Juju</span><em>Siouxsie and the Banshees, 1981</em></li>
-                  <li><span>Pornography</span><em>The Cure, 1982</em></li>
-                  <li><span>Metal Box</span><em>Public Image Ltd, 1979</em></li>
-                </ul>
+                <p>Forty essential records, with year and original label. Sorted by year.</p>
+                <ol class="albums" id="albumGrid"></ol>
               </div>
             </div>
           </article>
@@ -260,10 +286,16 @@
               <div class="panel__title">Timeline</div>
               <div class="panel__body">
                 <ul class="timeline">
-                  <li><b>1977</b> Punk fractures; the first post-punk experiments appear.</li>
-                  <li><b>1979</b> Unknown Pleasures and Entertainment! redraw the map.</li>
-                  <li><b>1981</b> Synth textures and goth colours spread across the scene.</li>
-                  <li><b>1983</b> The sound crosses into the mainstream charts.</li>
+                  <li><b>1976</b> Punk breaks in the UK and US; art-minded players already look past it.</li>
+                  <li><b>1977</b> Television's Marquee Moon and Wire's Pink Flag point two different ways out of punk.</li>
+                  <li><b>1978</b> Magazine, Pere Ubu and Devo bring keyboards, noise and theory into the mix.</li>
+                  <li><b>1979</b> Unknown Pleasures, Entertainment!, Metal Box and 154 define the sound in one year.</li>
+                  <li><b>1980</b> Ian Curtis dies; Bauhaus and Killing Joke sharpen the goth and industrial edges.</li>
+                  <li><b>1981</b> Juju, New Order's first singles and A Certain Ratio push toward drama and the dancefloor.</li>
+                  <li><b>1982</b> Pornography and Hex Enduction Hour take the mood to its darkest.</li>
+                  <li><b>1983</b> New Order's Blue Monday and Power, Corruption & Lies fuse post-punk with club electronics.</li>
+                  <li><b>1984-1985</b> The Smiths and the C86 wave turn post-punk into British indie rock.</li>
+                  <li><b>1990s-2000s</b> Revival bands and the dance-punk wave bring the sound back to a new audience.</li>
                 </ul>
               </div>
             </div>
@@ -273,11 +305,37 @@
             <div class="panel">
               <div class="panel__title">History</div>
               <div class="panel__body">
+                <h3>After the punk year</h3>
                 <p>
-                  Post-punk took punk's energy and traded its three chords for space,
-                  rhythm and texture. Independent labels, cheap studios and a
-                  do-it-yourself graphic culture let hundreds of bands build a sound
-                  that still echoes through modern music.
+                  Punk promised that anyone could form a band; post-punk asked what to do
+                  next. From 1977 onward, bands kept punk's independence and energy but
+                  dropped its rules, pulling in dub reggae, funk, krautrock, free jazz and
+                  the first affordable synthesizers. Cheap studios, independent labels and
+                  John Peel's radio show gave them room to experiment in public.
+                </p>
+                <h3>Manchester</h3>
+                <p>
+                  Factory Records, run by Tony Wilson with designer Peter Saville and
+                  producer Martin Hannett, turned Manchester into the movement's most
+                  mythologized city. Joy Division's two albums and their reinvention as
+                  New Order, plus the Hacienda club, linked post-punk directly to the
+                  dance music that followed.
+                </p>
+                <h3>London and the south</h3>
+                <p>
+                  London gave the scene its range: Public Image Ltd's abrasive dub,
+                  Wire's art-punk minimalism, Siouxsie and the Banshees' march toward goth,
+                  and the poppier new wave of the Psychedelic Furs. Rough Trade's shop,
+                  label and distribution network kept dozens of smaller bands alive.
+                </p>
+                <h3>New York and beyond</h3>
+                <p>
+                  In New York, Television and Talking Heads had already stretched punk
+                  toward art-rock and funk, while no wave pushed noise to the front.
+                  American post-punk spread to Cleveland (Pere Ubu), Boston (Mission of
+                  Burma) and beyond, and the sound reached Melbourne with the Birthday
+                  Party. By the mid-1980s its ideas had seeded goth, indie and
+                  alternative rock worldwide.
                 </p>
               </div>
             </div>
@@ -351,14 +409,41 @@
           <article class="section" data-panel="videos">
             <div class="panel">
               <div class="panel__title">Videos</div>
-              <div class="panel__body"><p>Archive footage and music videos will live here.</p></div>
+              <div class="panel__body">
+                <p>The Music Player already streams official clips through YouTube. A few
+                   essential videos to start with:</p>
+                <ul class="list">
+                  <li><span>Joy Division &mdash; Love Will Tear Us Apart</span><em>1980</em></li>
+                  <li><span>Talking Heads &mdash; Once in a Lifetime</span><em>1981</em></li>
+                  <li><span>Siouxsie and the Banshees &mdash; Spellbound</span><em>1981</em></li>
+                  <li><span>The Psychedelic Furs &mdash; Love My Way</span><em>1982</em></li>
+                  <li><span>New Order &mdash; Blue Monday</span><em>1983</em></li>
+                </ul>
+                <p class="muted">Open <b>Music Player</b> in the sidebar to watch and listen.</p>
+              </div>
             </div>
           </article>
 
           <article class="section" data-panel="playlists">
             <div class="panel">
               <div class="panel__title">Playlists</div>
-              <div class="panel__body"><p>Curated sets for every mood of the era.</p></div>
+              <div class="panel__body">
+                <p>Three ways through the archive, by mood.</p>
+                <div class="cards">
+                  <div class="card">
+                    <div class="card__head">First Steps</div>
+                    <div class="card__body">Disorder &middot; Boys Don't Cry &middot; Once in a Lifetime &middot; Ceremony &middot; The Killing Moon.</div>
+                  </div>
+                  <div class="card">
+                    <div class="card__head">After Midnight</div>
+                    <div class="card__body">Bela Lugosi's Dead &middot; A Forest &middot; Spellbound &middot; Temple of Love &middot; Pornography.</div>
+                  </div>
+                  <div class="card">
+                    <div class="card__head">On the Floor</div>
+                    <div class="card__body">Damaged Goods &middot; Public Image &middot; Shack Up &middot; Blue Monday &middot; Totally Wired.</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </article>
 
@@ -366,10 +451,8 @@
             <div class="panel">
               <div class="panel__title">Fun Facts</div>
               <div class="panel__body">
-                <ul class="list">
-                  <li><span>Factory Records</span><em>gave its releases catalogue numbers, even a cat.</em></li>
-                  <li><span>Peter Saville</span><em>designed covers that still define the look.</em></li>
-                </ul>
+                <p>Thirty-odd pieces of post-punk trivia.</p>
+                <ul class="facts" id="factList"></ul>
               </div>
             </div>
           </article>
@@ -378,11 +461,9 @@
             <div class="panel">
               <div class="panel__title">Genres</div>
               <div class="panel__body">
-                <div class="chips">
-                  <span class="chip">Post-Punk</span><span class="chip">Gothic Rock</span>
-                  <span class="chip">New Wave</span><span class="chip">Coldwave</span>
-                  <span class="chip">No Wave</span><span class="chip">Dark Disco</span>
-                </div>
+                <p>Post-punk never settled into one style. These are the main branches
+                   and some bands to start with.</p>
+                <div class="genres" id="genreList"></div>
               </div>
             </div>
           </article>
@@ -390,35 +471,100 @@
           <article class="section" data-panel="aesthetic">
             <div class="panel">
               <div class="panel__title">Aesthetic</div>
-              <div class="panel__body"><p>High contrast photography, cold type and a lot of black.</p></div>
+              <div class="panel__body">
+                <h3>What is Frutiger Aero?</h3>
+                <p>
+                  Frutiger Aero is the name later given to a design style that ran roughly
+                  from 2004 to 2013, across Windows Vista and 7, early smartphones, and
+                  the glossy consumer tech of the time. The name was coined retroactively
+                  by online communities in the late 2010s, joining the humanist typeface
+                  Frutiger to Microsoft's Aero interface.
+                </p>
+                <p>
+                  Its signatures are glossy, skeuomorphic surfaces, beveled glass buttons,
+                  bright skies, water droplets, bubbles and tropical fish, auroras and lots
+                  of clean green and blue. It mixed nature imagery with a shiny optimism
+                  about technology, the look of a world that believed the future would be
+                  friendly and well lit.
+                </p>
+                <h3>Why pair it with post-punk?</h3>
+                <p>
+                  The two could hardly be more opposite in mood, and that is the point.
+                  Dressing a cold, grey genre in warm 2000s gloss turns the archive into a
+                  small act of nostalgia: the music of one era, framed by the interface of
+                  another that many visitors grew up with. The accent colour here is a
+                  crimson red rather than the usual aqua green, a nod to post-punk's darker
+                  palette while keeping the glass intact.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="section" data-panel="links">
             <div class="panel">
               <div class="panel__title">Links</div>
-              <div class="panel__body"><p>Friend sites and resources go here.</p></div>
+              <div class="panel__body">
+                <p>Reliable places to read and listen further.</p>
+                <ul class="links">
+                  <li><a href="https://en.wikipedia.org/wiki/Post-punk" target="_blank" rel="noopener">Post-punk on Wikipedia</a> &mdash; overview and references.</li>
+                  <li><a href="https://www.discogs.com/" target="_blank" rel="noopener">Discogs</a> &mdash; discographies, labels and release details.</li>
+                  <li><a href="https://www.allmusic.com/style/post-punk-ma0000011940" target="_blank" rel="noopener">AllMusic: Post-Punk</a> &mdash; genre guide and reviews.</li>
+                  <li><a href="https://cerysmaticfactory.info/" target="_blank" rel="noopener">Cerysmatic Factory</a> &mdash; a Factory Records archive.</li>
+                  <li><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> &mdash; the source of the clips in the player.</li>
+                </ul>
+                <p class="muted">External links open in a new tab.</p>
+              </div>
             </div>
           </article>
 
           <article class="section" data-panel="guestbook">
             <div class="panel">
               <div class="panel__title">Guestbook</div>
-              <div class="panel__body"><p>Leave a mark. Signing comes in a later phase.</p></div>
+              <div class="panel__body">
+                <p class="notice">Messages are stored only in this browser, using
+                   localStorage. Nothing is sent to a server, and clearing your browser
+                   data will erase them.</p>
+                <form class="gb-form" id="gbForm">
+                  <input type="text" id="gbName" maxlength="40" placeholder="Name (optional)" aria-label="Your name" />
+                  <textarea id="gbMsg" maxlength="280" rows="3" placeholder="Leave a message..." aria-label="Your message" required></textarea>
+                  <button type="submit" class="glass-btn">Sign the guestbook</button>
+                </form>
+                <ul class="gb-list" id="gbList"></ul>
+              </div>
             </div>
           </article>
 
           <article class="section" data-panel="about">
             <div class="panel">
               <div class="panel__title">About</div>
-              <div class="panel__body"><p>A fan-made tribute to the post-punk era, built in the Frutiger Aero style.</p></div>
+              <div class="panel__body">
+                <p>
+                  Post-Punk Archive is a fan-made tribute: a static website with no
+                  frameworks and no build step, built in plain HTML, CSS and JavaScript
+                  and styled after the Frutiger Aero look of the mid-2000s web.
+                </p>
+                <p>
+                  The music plays through embedded YouTube clips, so no audio is hosted
+                  here. All album artwork in the player is generated with gradients and
+                  SVG, and no copyrighted covers are used. Band, album and label details
+                  come from well-documented discographies; anything uncertain was left out.
+                </p>
+                <p class="muted">This site is not affiliated with any of the artists or labels mentioned.</p>
+              </div>
             </div>
           </article>
 
           <article class="section" data-panel="credits">
             <div class="panel">
               <div class="panel__title">Credits</div>
-              <div class="panel__body"><p>Design and code by Sagudelo01.</p></div>
+              <div class="panel__body">
+                <ul class="list">
+                  <li><span>Design and code</span><em>Sagudelo01</em></li>
+                  <li><span>Music</span><em>Streamed via YouTube</em></li>
+                  <li><span>Reference</span><em>Discogs, Wikipedia, AllMusic</em></li>
+                  <li><span>Style</span><em>Frutiger Aero (2004-2013)</em></li>
+                </ul>
+              </div>
             </div>
           </article>
 
@@ -427,11 +573,13 @@
 
       <footer class="shell__footer">
         <span class="status">Currently viewing: <b id="statusLabel">Introduction</b></span>
+        <span class="visits" title="Local visit count for this browser">Visits: <b id="visitCount">000000</b></span>
       </footer>
     </main>
   </div>
 
   <script src="js/app.js"></script>
+  <script src="js/content.js"></script>
   <script src="js/player.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>
